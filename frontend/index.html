@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Front Desk — Clinic AI Receptionist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F3F7F5;
+    --card:#FFFFFF;
+    --ink:#13302C;
+    --ink-soft:#48635E;
+    --pine:#1C5C50;
+    --pine-deep:#0F423A;
+    --mint:#DEEFE8;
+    --mint-line:#C2DED4;
+    --amber:#B97A1F;
+    --amber-bg:#F7ECD9;
+    --rust:#B23A3A;
+    --rust-bg:#F6E3E3;
+    --wa:#1FA855;
+    --wa-bg:#E3F4EA;
+    --radius:10px;
+    --shadow:0 1px 2px rgba(19,48,44,.06),0 8px 24px -12px rgba(19,48,44,.18);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{font-size:16px}
+  body{
+    font-family:"IBM Plex Sans",system-ui,sans-serif;
+    background:var(--paper);color:var(--ink);
+    min-height:100vh;
+  }
+  .mono{font-family:"IBM Plex Mono",monospace}
+
+  /* ---------- header ---------- */
+  header{
+    background:var(--pine-deep);color:#F2F8F5;
+    padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  }
+  .brand{display:flex;flex-direction:column}
+  .brand .clinic{
+    font-family:"Archivo",sans-serif;font-weight:760;
+    font-variation-settings:"wdth" 112;
+    font-size:1.25rem;letter-spacing:.01em;
+  }
+  .brand .sub{font-size:.74rem;color:#A9CCC2;letter-spacing:.14em;text-transform:uppercase}
+  header .spacer{flex:1}
+  .pill{
+    font-size:.72rem;font-weight:600;padding:4px 10px;border-radius:99px;
+    background:rgba(255,255,255,.12);color:#D7EFE5;letter-spacing:.04em;
+  }
+  .pill.demo{background:var(--amber);color:#fff}
+  .pill.live{background:var(--wa);color:#fff}
+  .btn{
+    font:inherit;font-weight:600;border:none;cursor:pointer;
+    border-radius:8px;padding:9px 16px;font-size:.86rem;
+    transition:filter .12s, transform .05s;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn:focus-visible{outline:3px solid #8BD0B8;outline-offset:2px}
+  .btn-primary{background:var(--wa);color:#fff}
+  .btn-primary:hover{filter:brightness(1.07)}
+  .btn-ghost{background:transparent;color:var(--pine);border:1.5px solid var(--mint-line)}
+  .btn-ghost:hover{background:var(--mint)}
+  .btn-danger{background:var(--rust-bg);color:var(--rust)}
+  .btn-amber{background:var(--amber-bg);color:var(--amber)}
+
+  /* ---------- layout ---------- */
+  .wrap{max-width:1240px;margin:0 auto;padding:20px 24px 60px;
+        display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px}
+  @media(max-width:920px){.wrap{grid-template-columns:1fr}}
+
+  /* ---------- date strip ---------- */
+  .datestrip{grid-column:1/-1;display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+  .daybtn{
+    flex:0 0 auto;border:1.5px solid var(--mint-line);background:var(--card);
+    border-radius:var(--radius);padding:8px 14px;cursor:pointer;text-align:left;font:inherit;
+  }
+  .daybtn .dow{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+  .daybtn .dom{font-family:"Archivo",sans-serif;font-weight:700;font-size:1.05rem}
+  .daybtn.active{background:var(--pine);border-color:var(--pine);color:#fff}
+  .daybtn.active .dow{color:#BFE2D5}
+  .daybtn:focus-visible{outline:3px solid var(--pine);outline-offset:2px}
+
+  /* ---------- ledger ---------- */
+  .ledger{display:flex;flex-direction:column;gap:18px}
+  .doc-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .doc-head{
+    display:flex;align-items:baseline;gap:10px;padding:14px 18px 10px;
+    border-bottom:1px dashed var(--mint-line);flex-wrap:wrap;
+  }
+  .doc-head h2{font-family:"Archivo",sans-serif;font-weight:700;font-size:1.02rem}
+  .doc-head .spec{font-size:.8rem;color:var(--ink-soft)}
+  .doc-head .hours{margin-left:auto;font-size:.76rem;color:var(--ink-soft)}
+  .rows{display:flex;flex-direction:column}
+  .row{
+    display:grid;grid-template-columns:74px 1fr auto;align-items:center;
+    gap:12px;padding:9px 18px;border-bottom:1px solid #EEF5F1;
+  }
+  .row:last-child{border-bottom:none}
+  .row .time{font-size:.84rem;color:var(--ink-soft)}
+  .row.booked .time{color:var(--pine);font-weight:500}
+  .row .who{font-weight:600;font-size:.92rem}
+  .row .why{font-size:.8rem;color:var(--ink-soft)}
+  .row.free .who{color:#9DB7AF;font-weight:400;font-style:italic;font-size:.84rem}
+  .tag{font-size:.66rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+       padding:3px 8px;border-radius:99px;white-space:nowrap}
+  .tag.wa{background:var(--wa-bg);color:#157A40}
+  .tag.clinic{background:var(--mint);color:var(--pine)}
+  .row .acts{display:flex;gap:6px}
+  .iconbtn{
+    font:inherit;font-size:.76rem;font-weight:600;cursor:pointer;border:none;
+    border-radius:7px;padding:6px 10px;background:transparent;color:var(--ink-soft);
+  }
+  .iconbtn:hover{background:var(--mint);color:var(--pine)}
+  .iconbtn.cancel:hover{background:var(--rust-bg);color:var(--rust)}
+  .iconbtn:focus-visible{outline:2px solid var(--pine);outline-offset:1px}
+  .empty-day{padding:26px 18px;color:var(--ink-soft);font-size:.9rem}
+
+  /* ---------- feed ---------- */
+  aside{display:flex;flex-direction:column;gap:14px}
+  .feed-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 16px 8px}
+  .feed-card h3{
+    font-family:"Archivo",sans-serif;font-weight:700;font-size:.86rem;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--pine);
+    display:flex;align-items:center;gap:8px;margin-bottom:10px;
+  }
+  .dot{width:8px;height:8px;border-radius:99px;background:var(--wa);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  @media(prefers-reduced-motion:reduce){.dot{animation:none}}
+  .ev{display:flex;gap:10px;padding:9px 0;border-top:1px solid #EEF5F1;font-size:.83rem;line-height:1.45}
+  .ev:first-of-type{border-top:none}
+  .ev .k{flex:0 0 auto;width:10px;height:10px;border-radius:99px;margin-top:5px}
+  .k.booked{background:var(--wa)} .k.cancelled,.k.clinic_cancelled{background:var(--rust)}
+  .k.rescheduled,.k.clinic_moved{background:var(--amber)}
+  .ev time{display:block;font-size:.7rem;color:var(--ink-soft);margin-top:2px}
+  .stat{display:flex;gap:10px;margin-bottom:2px}
+  .statbox{flex:1;background:var(--mint);border-radius:var(--radius);padding:12px 14px}
+  .statbox .n{font-family:"Archivo",sans-serif;font-weight:800;font-size:1.5rem;color:var(--pine-deep)}
+  .statbox .l{font-size:.72rem;color:var(--ink-soft);letter-spacing:.05em;text-transform:uppercase}
+
+  /* ---------- modal ---------- */
+  dialog{
+    border:none;border-radius:14px;box-shadow:0 24px 60px -20px rgba(19,48,44,.45);
+    padding:0;width:min(440px,92vw);
+  }
+  dialog::backdrop{background:rgba(15,66,58,.45)}
+  .modal-head{background:var(--pine-deep);color:#fff;padding:14px 20px;
+    font-family:"Archivo",sans-serif;font-weight:700}
+  .modal-body{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+  label{font-size:.78rem;font-weight:600;color:var(--ink-soft);display:flex;flex-direction:column;gap:5px}
+  input,select{
+    font:inherit;padding:9px 11px;border:1.5px solid var(--mint-line);
+    border-radius:8px;background:#FBFDFC;color:var(--ink);
+  }
+  input:focus,select:focus{outline:2px solid var(--pine);border-color:var(--pine)}
+  .slots{display:flex;flex-wrap:wrap;gap:7px;max-height:150px;overflow-y:auto}
+  .slotbtn{
+    font-family:"IBM Plex Mono",monospace;font-size:.82rem;cursor:pointer;
+    border:1.5px solid var(--mint-line);background:#fff;border-radius:7px;padding:6px 10px;
+  }
+  .slotbtn.sel{background:var(--pine);color:#fff;border-color:var(--pine)}
+  .modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:0 20px 18px}
+  .err{color:var(--rust);font-size:.8rem;min-height:1em}
+  .toast{
+    position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+    background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;
+    font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:99;
+  }
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="clinic" id="clinicName">Sunrise Family Clinic</span>
+    <span class="sub">Front desk · AI receptionist on WhatsApp</span>
+  </div>
+  <div class="spacer"></div>
+  <span class="pill" id="modePill">connecting…</span>
+  <button class="btn btn-primary" onclick="openBook()">+ New appointment</button>
+</header>
+
+<div class="wrap">
+  <div class="datestrip" id="datestrip" role="tablist" aria-label="Choose a day"></div>
+
+  <main class="ledger" id="ledger" aria-live="polite"></main>
+
+  <aside>
+    <div class="stat">
+      <div class="statbox"><div class="n" id="statToday">–</div><div class="l">Booked today</div></div>
+      <div class="statbox"><div class="n" id="statWa">–</div><div class="l">Via WhatsApp</div></div>
+    </div>
+    <div class="feed-card">
+      <h3><span class="dot" aria-hidden="true"></span> Live activity</h3>
+      <div id="feed"></div>
+    </div>
+  </aside>
+</div>
+
+<!-- Book / move modal -->
+<dialog id="modal">
+  <div class="modal-head" id="modalTitle">New appointment</div>
+  <div class="modal-body">
+    <div id="patientFields">
+      <label>Patient name <input id="fName" placeholder="e.g. Priya Shah"></label>
+      <label style="margin-top:10px">WhatsApp number <input id="fPhone" placeholder="9198xxxxxxxx" inputmode="tel"></label>
+      <label style="margin-top:10px">Reason (optional) <input id="fReason" placeholder="e.g. follow-up"></label>
+    </div>
+    <label>Doctor
+      <select id="fDoctor"></select>
+    </label>
+    <label>Date <input type="date" id="fDate"></label>
+    <label>Available times
+      <div class="slots" id="fSlots"></div>
+    </label>
+    <div class="err" id="fErr"></div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn btn-ghost" onclick="modal.close()">Close</button>
+    <button class="btn btn-primary" id="fSave" onclick="saveModal()">Confirm</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===========================================================================
+   The dashboard talks to the FastAPI backend. If the API is unreachable
+   (e.g. you opened this file directly), it runs in DEMO MODE with sample
+   data so every interaction still works.
+=========================================================================== */
+const $ = id => document.getElementById(id);
+let API_OK = false, state = null, selectedDate = isoToday(), moveTarget = null, selSlot = null;
+
+function isoToday(offset=0){
+  const d = new Date(); d.setDate(d.getDate()+offset);
+  return d.toISOString().slice(0,10);
+}
+function fmtTime(t){ return t; }
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+/* ---------------- demo data (used only when API is offline) -------------- */
+function demoState(){
+  const today = isoToday(), tmrw = isoToday(1);
+  return {
+    today,
+    doctors: [
+      {id:1, name:"Dr. Asha Mehta", speciality:"General Physician", work_start:"09:00", work_end:"13:00", slot_minutes:20},
+      {id:2, name:"Dr. Rohan Kulkarni", speciality:"Paediatrician", work_start:"16:00", work_end:"20:00", slot_minutes:20},
+    ],
+    appointments: [
+      {id:11, doctor_id:1, doctor_name:"Dr. Asha Mehta", patient_name:"Priya Shah", patient_phone:"919812345601", date:today, start_time:"09:20", reason:"Fever, 2 days", status:"confirmed", booked_via:"whatsapp"},
+      {id:12, doctor_id:1, doctor_name:"Dr. Asha Mehta", patient_name:"Imran Qureshi", patient_phone:"919812345602", date:today, start_time:"10:00", reason:"BP follow-up", status:"confirmed", booked_via:"whatsapp"},
+      {id:13, doctor_id:1, doctor_name:"Dr. Asha Mehta", patient_name:"Meera Nair", patient_phone:"919812345603", date:today, start_time:"11:40", reason:"Lab results", status:"confirmed", booked_via:"clinic"},
+      {id:14, doctor_id:2, doctor_name:"Dr. Rohan Kulkarni", patient_name:"Aarav Joshi (4y)", patient_phone:"919812345604", date:today, start_time:"16:20", reason:"Vaccination", status:"confirmed", booked_via:"whatsapp"},
+      {id:15, doctor_id:2, doctor_name:"Dr. Rohan Kulkarni", patient_name:"Zoya Khan (7y)", patient_phone:"919812345605", date:tmrw, start_time:"17:00", reason:"Cough", status:"confirmed", booked_via:"whatsapp"},
+    ],
+    events: [
+      {id:3, kind:"booked", detail:"Aarav Joshi booked with Dr. Rohan Kulkarni at 16:20 — vaccination (via WhatsApp, 11:42 pm last night)", at:new Date(Date.now()-9e6).toISOString()},
+      {id:2, kind:"rescheduled", detail:"Imran Qureshi moved his appointment from 09:40 to 10:00 via WhatsApp", at:new Date(Date.now()-2.2e7).toISOString()},
+      {id:1, kind:"booked", detail:"Priya Shah booked with Dr. Asha Mehta at 09:20 — fever (via WhatsApp, 6:05 am)", at:new Date(Date.now()-3e7).toISOString()},
+    ],
+    _nextId: 100,
+  };
+}
+
+/* ---------------- data layer --------------------------------------------- */
+async function api(path, opts){
+  const r = await fetch(path, opts);
+  if(!r.ok) throw new Error((await r.json().catch(()=>({}))).detail || r.statusText);
+  return r.json();
+}
+
+async function refresh(){
+  try{
+    state = await api('/api/overview');
+    API_OK = true;
+    $('modePill').textContent = 'live'; $('modePill').className = 'pill live';
+  }catch(e){
+    if(!state){ state = demoState(); }
+    API_OK = false;
+    $('modePill').textContent = 'demo mode'; $('modePill').className = 'pill demo';
+  }
+  render();
+}
+
+function doctorSlots(doc, day){
+  // theoretical slot grid for one doctor
+  const [sh,sm] = doc.work_start.split(':').map(Number);
+  const [eh,em] = doc.work_end.split(':').map(Number);
+  const out = []; let t = sh*60+sm; const end = eh*60+em;
+  while(t + doc.slot_minutes <= end){
+    out.push(String(Math.floor(t/60)).padStart(2,'0') + ':' + String(t%60).padStart(2,'0'));
+    t += doc.slot_minutes;
+  }
+  return out;
+}
+function freeSlots(docId, day){
+  const doc = state.doctors.find(d=>d.id===docId);
+  const taken = new Set(state.appointments
+    .filter(a=>a.doctor_id===docId && a.date===day && a.status==='confirmed')
+    .map(a=>a.start_time));
+  return doctorSlots(doc, day).filter(s=>!taken.has(s));
+}
+
+/* ---------------- render -------------------------------------------------- */
+function render(){
+  renderDates(); renderLedger(); renderFeed(); renderStats();
+}
+
+function renderDates(){
+  const strip = $('datestrip'); strip.innerHTML = '';
+  for(let i=0;i<10;i++){
+    const iso = isoToday(i);
+    const d = new Date(iso+'T00:00:00');
+    const b = document.createElement('button');
+    b.className = 'daybtn' + (iso===selectedDate?' active':'');
+    b.setAttribute('role','tab');
+    b.innerHTML = `<div class="dow">${d.toLocaleDateString('en-GB',{weekday:'short'})}</div>
+                   <div class="dom">${d.getDate()} ${d.toLocaleDateString('en-GB',{month:'short'})}</div>`;
+    b.onclick = ()=>{ selectedDate = iso; render(); };
+    strip.appendChild(b);
+  }
+}
+
+function renderLedger(){
+  const ledger = $('ledger'); ledger.innerHTML = '';
+  state.doctors.forEach(doc=>{
+    const card = document.createElement('section');
+    card.className = 'doc-card';
+    const appts = state.appointments
+      .filter(a=>a.doctor_id===doc.id && a.date===selectedDate && a.status==='confirmed')
+      .sort((a,b)=>a.start_time.localeCompare(b.start_time));
+    const apptBy = Object.fromEntries(appts.map(a=>[a.start_time,a]));
+    const slots = doctorSlots(doc, selectedDate);
+
+    let rows = '';
+    slots.forEach(s=>{
+      const a = apptBy[s];
+      if(a){
+        rows += `<div class="row booked">
+          <div class="time mono">${s}</div>
+          <div><span class="who">${esc(a.patient_name||a.patient_phone)}</span>
+            <span class="tag ${a.booked_via==='whatsapp'?'wa':'clinic'}">${a.booked_via==='whatsapp'?'WhatsApp':'Clinic'}</span>
+            ${a.reason?`<div class="why">${esc(a.reason)}</div>`:''}
+          </div>
+          <div class="acts">
+            <button class="iconbtn" onclick="openMove(${a.id})">Move</button>
+            <button class="iconbtn cancel" onclick="cancelAppt(${a.id})">Cancel</button>
+          </div></div>`;
+      } else {
+        rows += `<div class="row free">
+          <div class="time mono">${s}</div>
+          <div class="who">free</div>
+          <div class="acts"><button class="iconbtn" onclick="openBook(${doc.id},'${s}')">Book</button></div>
+        </div>`;
+      }
+    });
+    card.innerHTML = `<div class="doc-head">
+        <h2>${esc(doc.name)}</h2><span class="spec">${esc(doc.speciality)}</span>
+        <span class="hours mono">${doc.work_start}–${doc.work_end} · ${doc.slot_minutes} min</span>
+      </div>
+      <div class="rows">${rows || '<div class="empty-day">Not consulting on this day.</div>'}</div>`;
+    ledger.appendChild(card);
+  });
+}
+
+function renderFeed(){
+  const feed = $('feed'); feed.innerHTML = '';
+  (state.events||[]).slice(0,12).forEach(e=>{
+    const div = document.createElement('div');
+    div.className = 'ev';
+    const when = new Date(e.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    div.innerHTML = `<span class="k ${e.kind}" aria-hidden="true"></span>
+      <div>${esc(e.detail)}<time>${when}</time></div>`;
+    feed.appendChild(div);
+  });
+  if(!(state.events||[]).length)
+    feed.innerHTML = '<div class="ev"><div>No activity yet. Bookings made on WhatsApp will appear here the moment they happen.</div></div>';
+}
+
+function renderStats(){
+  const today = isoToday();
+  const todays = state.appointments.filter(a=>a.date===today && a.status==='confirmed');
+  $('statToday').textContent = todays.length;
+  $('statWa').textContent = todays.filter(a=>a.booked_via==='whatsapp').length;
+}
+
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------------- actions ------------------------------------------------- */
+const modal = $('modal');
+
+function openBook(docId, slot){
+  moveTarget = null; selSlot = null;
+  $('modalTitle').textContent = 'New appointment';
+  $('patientFields').style.display = '';
+  $('fName').value = $('fPhone').value = $('fReason').value = ''; $('fErr').textContent='';
+  $('fDoctor').innerHTML = state.doctors.map(d=>`<option value="${d.id}">${esc(d.name)} — ${esc(d.speciality)}</option>`).join('');
+  if(docId) $('fDoctor').value = docId;
+  $('fDate').value = selectedDate; $('fDate').min = isoToday();
+  drawSlots(slot);
+  $('fDoctor').onchange = $('fDate').onchange = ()=>drawSlots();
+  modal.showModal();
+}
+
+function openMove(apptId){
+  const a = state.appointments.find(x=>x.id===apptId);
+  moveTarget = a; selSlot = null;
+  $('modalTitle').textContent = `Move ${a.patient_name||'appointment'}`;
+  $('patientFields').style.display = 'none'; $('fErr').textContent='';
+  $('fDoctor').innerHTML = `<option value="${a.doctor_id}">${esc(a.doctor_name)}</option>`;
+  $('fDate').value = selectedDate; $('fDate').min = isoToday();
+  drawSlots();
+  $('fDate').onchange = ()=>drawSlots();
+  modal.showModal();
+}
+
+async function drawSlots(presel){
+  const docId = Number($('fDoctor').value), day = $('fDate').value;
+  let free;
+  if(API_OK){
+    try{
+      const data = await api(`/api/availability?day=${day}&doctor_id=${docId}`);
+      free = data.length ? data[0].free_slots : [];
+    }catch(e){ free = []; }
+  } else {
+    free = freeSlots(docId, day);
+  }
+  const box = $('fSlots'); box.innerHTML = '';
+  if(!free.length){ box.innerHTML = '<span style="font-size:.82rem;color:var(--ink-soft)">No free slots this day.</span>'; return; }
+  free.forEach(s=>{
+    const b = document.createElement('button');
+    b.type='button'; b.className='slotbtn'; b.textContent=s;
+    if(presel===s){ b.classList.add('sel'); selSlot = s; }
+    b.onclick = ()=>{ box.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); selSlot = s; };
+    box.appendChild(b);
+  });
+}
+
+async function saveModal(){
+  $('fErr').textContent = '';
+  if(!selSlot){ $('fErr').textContent = 'Pick a time slot.'; return; }
+  const day = $('fDate').value, docId = Number($('fDoctor').value);
+
+  if(moveTarget){
+    if(API_OK){
+      try{ await api(`/api/appointments/${moveTarget.id}/move`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({new_date:day,new_start_time:selSlot})}); }
+      catch(e){ $('fErr').textContent = e.message; return; }
+      await refresh();
+    } else {
+      moveTarget.date = day; moveTarget.start_time = selSlot;
+      pushDemoEvent('clinic_moved', `${moveTarget.patient_name}'s appointment moved to ${day} ${selSlot} by clinic — patient notified on WhatsApp`);
+      render();
+    }
+    toast('Appointment moved — patient notified on WhatsApp');
+  } else {
+    const name = $('fName').value.trim(), phone = $('fPhone').value.trim();
+    if(!name || !phone){ $('fErr').textContent = 'Name and WhatsApp number are required.'; return; }
+    if(API_OK){
+      try{ await api('/api/appointments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({patient_name:name,phone,doctor_id:docId,date:day,start_time:selSlot,reason:$('fReason').value.trim()||null})}); }
+      catch(e){ $('fErr').textContent = e.message; return; }
+      await refresh();
+    } else {
+      const doc = state.doctors.find(d=>d.id===docId);
+      state.appointments.push({id:state._nextId++, doctor_id:docId, doctor_name:doc.name,
+        patient_name:name, patient_phone:phone, date:day, start_time:selSlot,
+        reason:$('fReason').value.trim()||null, status:'confirmed', booked_via:'clinic'});
+      pushDemoEvent('booked', `${name} booked with ${doc.name} on ${day} at ${selSlot} by clinic — confirmation sent on WhatsApp`);
+      render();
+    }
+    toast('Booked — WhatsApp confirmation sent to patient');
+  }
+  modal.close();
+}
+
+async function cancelAppt(id){
+  const a = state.appointments.find(x=>x.id===id);
+  if(!confirm(`Cancel ${a.patient_name}'s ${a.start_time} appointment? They will be notified on WhatsApp.`)) return;
+  if(API_OK){
+    try{ await api(`/api/appointments/${id}/cancel`,{method:'POST'}); }catch(e){ toast(e.message); return; }
+    await refresh();
+  } else {
+    a.status = 'cancelled';
+    pushDemoEvent('clinic_cancelled', `${a.patient_name}'s appointment on ${a.date} at ${a.start_time} cancelled by clinic — patient notified on WhatsApp`);
+    render();
+  }
+  toast('Cancelled — patient notified on WhatsApp');
+}
+
+function pushDemoEvent(kind, detail){
+  state.events.unshift({id:state._nextId++, kind, detail, at:new Date().toISOString()});
+}
+
+/* ---------------- boot ---------------------------------------------------- */
+refresh();
+setInterval(()=>{ if(API_OK) refresh(); }, 8000);  // live polling
+</script>
+</body>
+</html>
